@@ -1,79 +1,78 @@
 # SiteLens AI
 
-基于公开证据的网站技术特征识别与分析系统。
-每项识别都附带命中的响应证据；AI 只解释结果，不判断技术是否存在。
+[English](README.md) · [简体中文](README.zh-CN.md)
 
-本机单用户运行，不依赖云端，不需要账号。
+[![CI](https://github.com/AZEN-jc/sitelens-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/AZEN-jc/sitelens-ai/actions/workflows/ci.yml)
+[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
+[![Vue 3](https://img.shields.io/badge/Frontend-Vue%203%20%2B%20TypeScript-42b883.svg)](frontend/package.json)
+
+An evidence-based, local-first website technology stack analyzer. Every detected technology is backed by the exact HTTP response signals that matched; optional AI integration explains the structured evidence without inventing detections.
+
+Runs locally on `127.0.0.1` — no cloud backend, no account system, and no full page HTML stored on disk.
 
 ---
 
-## 运行
+## Features
 
-首次安装依赖：
+- **Traceable Fingerprinting**: Fetches public HTTP(S) responses with an ordinary `GET` request and evaluates 61 self-authored JSON rules (`backend/fingerprints/technologies.json`), recording signal source, matched text, evidence kind (`direct` / `indirect`), and rule weight.
+- **Local History & Comparison**: Persists scan summaries, detected technologies, and matched evidence in local SQLite (`data/sitelens.sqlite`) and compares two scans (`newly_observed`, `not_observed_now`, `evidence_changed`, `unchanged`).
+- **Self-Contained Reports**: Exports standalone printable HTML reports and structured JSON reports.
+- **Optional AI Explanations**: Connects to any OpenAI-compatible Chat Completions endpoint (`Settings`) to explain already-detected structured evidence after explicit payload confirmation.
+- **Zero-Dependency Offline Demo**: Includes a stdlib-only offline demo server (`scripts/serve-offline.py`) backed by pre-packaged demo data (`demo/`).
+
+## Quick Start
+
+### Prerequisites
+
+- Python `>=3.11` (recommended with [`uv`](https://docs.astral.sh/uv/))
+- Node.js `>=22.22.2 <23 || >=24.15.0` and `pnpm` `11.x`
+
+### Install & Run
 
 ```sh
 uv sync --all-extras
 cd frontend && pnpm install --frozen-lockfile && cd ..
-```
-
-之后每次启动：
-
-```sh
 ./scripts/start.sh
 ```
 
-这一条会构建前端、写入两条离线演示检测、启动服务并打开浏览器。访问 [http://127.0.0.1:8000](http://127.0.0.1:8000) 就能看到技术图表、匹配证据、历史比较和报告导出，全程不需要外部网络。
+`./scripts/start.sh` builds the frontend if needed, seeds demo records into local SQLite, opens `http://127.0.0.1:8000`, and starts the FastAPI server bound to `127.0.0.1`.
 
-环境：Python 3.11+、Node 22.22.2+ 或 24.15.0+、pnpm 11。
+### Zero-Dependency Offline Demo
 
-## 能力
-
-- **01**　普通 HTTP GET 采集公开信号，JSON 指纹规则识别技术
-- **02**　每项结果列出匹配证据、置信等级与技术分类
-- **03**　本机 SQLite 保存历史，支持两次检测比较
-- **04**　导出 HTML / JSON 报告，可打印为 PDF
-- **05**　可选接入 OpenAI 兼容服务，对结构化摘要生成解读
-
-## 边界
-
-扫描器只做公开 GET，拒绝本机与私网地址，不探测漏洞、不绕过访问控制。
-AI 密钥只留在后端内存，不写盘、不回传。服务只绑定 127.0.0.1，没有账号系统。
-动态渲染识别、漏洞扫描、多用户部署都不在当前版本范围内。
-
-## 检查
-
-```sh
-./scripts/verify-all.sh
-```
-
-## 文档
-
-[演示动线](docs/DEMO_SCRIPT.md) · [技术总结](docs/TECHNICAL_SUMMARY.md) · [出镜分镜表](docs/DEFENSE_VIDEO_SCRIPT.md) · [系统图纸](docs/DIAGRAMS.md) · [学习手册](docs/LEARNING_GUIDE.md) · [答辩稿](docs/DEFENSE_SCRIPT.md) · [架构](docs/ARCHITECTURE.md) · [API](docs/API.md) · [验收记录](docs/TEST_REPORT.md)
-
-## 开源许可
-
-本项目采用 GPL-3.0-or-later 许可证，详见 [LICENSE](LICENSE)。欢迎查看源码、复现实验结果或提交改进。
-
-## 提交前填写个人信息
-
-毕业设计材料需要本人标识。把 `backend/app/report.py` 顶部四项常量替换为真实信息，导出的报告页脚就会带上。
-
-离线演示包里有一份报告渲染副本，改完执行下面这条命令同步，否则答辩现场导出的报告仍是占位符。
-
-```sh
-cp backend/app/report.py demo/report.py
-```
-
-`docs/TECHNICAL_SUMMARY.md` 封面与 `docs/DEFENSE_VIDEO_SCRIPT.md` 台词里的占位符也要同步替换。产品界面本身不加姓名横幅。
-
-## 答辩现场离线演示（零依赖）
-
-机房电脑如果没有 Node.js、pnpm 或 uv，或者现场断网，用这条命令。
+If you only want to preview the UI, evidence views, scan comparison, and HTML/JSON report export without installing Python/Node dependencies or making network requests:
 
 ```sh
 python3 scripts/serve-offline.py
 ```
 
-只需要 Python 3 标准库。打开 `http://127.0.0.1:8010` 即可看到完整界面、12 条真实演示记录、结论与证据、历史对比和报告导出。离线包不发起任何外部请求，也不保存新检测。现场要做实时检测时用完整环境的 `./scripts/start.sh`。
+Open `http://127.0.0.1:8010` (requires Python 3 standard library only).
 
-离线包放在 `demo/`。`site.zip` 是前端构建产物，`scans.json` 是演示数据快照，`report.py` 是报告渲染副本。改过前端或报告后重新执行 `pnpm build`，再重新生成 `demo/site.zip` 与 `demo/report.py`。
+## Verification
+
+Run the full backend + frontend check suite (`pytest`, `ruff`, `vitest`, `vue-tsc`, and production `vite build`):
+
+```sh
+./scripts/verify-all.sh
+```
+
+## Security & Scope Boundaries
+
+- **Public GET Only**: No vulnerability probing, credential fuzzing, or dynamic headless browser execution. Bare hostnames automatically default to `https://`.
+- **SSRF Mitigations**: Rejects URL userinfo, loopback, private, and reserved IP ranges. Connections are pinned to the validated public IP while preserving the original `Host` and TLS SNI, and every redirect hop (max 5) is re-validated. Scanning requests bypass environment proxies (`trust_env=False`), enforce a 30s timeout, and cap response bodies at 5 MiB.
+- **Memory-Only AI Keys**: AI API keys are kept strictly in backend process memory, never written to SQLite or returned via status endpoints, and echoed keys are redacted from saved AI output.
+- **Data Minimization**: Query strings and URL fragments are stripped before storing URLs, and raw HTML is discarded after matching.
+- **Single-User Local Service**: The server has no authentication and binds exclusively to `127.0.0.1`. Do not expose it directly on untrusted or shared networks. See [SECURITY.md](SECURITY.md) for details.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Reference](docs/API.md)
+- [System Diagrams](docs/DIAGRAMS.md)
+- [Tech Selection & License Rationale](docs/TECH_SELECTION.md)
+- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+- [Contributing Guide](CONTRIBUTING.md)
+
+## License
+
+Licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

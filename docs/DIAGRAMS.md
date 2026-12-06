@@ -1,9 +1,6 @@
-# 系统图纸（校正版备用） [实测 Measured]
+# 系统架构与流程图
 
-> 图纸属于实物设计与制作类的必交材料。本次任务书选的是实践操作类，本文件仅作备用。
-> 全部图按当前仓库真实模块绘制。原方案图纸里的「个人标识横幅」并不存在于界面，已删去。
-
-图纸使用 Mermaid 语法。可粘贴到 Typora、VS Code 的 Mermaid 插件或 mermaid.live 导出 PNG。
+图纸使用 Mermaid 语法，可在 GitHub、Typora 或 VS Code 中直接预览。
 
 ## 图纸 1 系统总体架构图
 
@@ -138,8 +135,6 @@ graph LR
     F4 --> F43[一键启动与离线演示]
 ```
 
-## 图的核对依据 [实测 Measured]
+## 图表核对依据
 
-模块名与端点名取自 `backend/app` 与 `frontend/src`。规则数 61 条取自 `technologies.json`。安全参数取自 `security.py`。数据实体取自 `models.py`。界面模块取自 `ScanView.vue` 与 `DashboardView.vue`。
-
-图纸属于备用材料。实践操作类提交时以 `TECHNICAL_SUMMARY.md` 与 `DEFENSE_VIDEO_SCRIPT.md` 为准。
+模块名与端点名取自 `backend/app` 与 `frontend/src`。规则数 61 条取自 `backend/fingerprints/technologies.json`。安全参数取自 `backend/app/security.py`。数据实体取自 `backend/app/models.py`。界面模块取自 `frontend/src/views/ScanView.vue` 与 `frontend/src/views/DashboardView.vue`。

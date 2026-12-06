@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency offline demo server for the defense venue.
+"""Zero-dependency offline demo server.
 
 Only the Python standard library is required. The built frontend and real
 demo scans are packed in demo/site.zip and demo/scans.json. No network
@@ -39,7 +39,7 @@ def _report_data(scan: dict) -> dict:
     data = dict(scan)
     created = data["created_at"]
     if isinstance(created, str):
-        # Python 3.10 的 fromisoformat 不认 Z 后缀，答辩机房可能用旧版本
+        # Python 3.10 fromisoformat does not accept trailing 'Z'
         data["created_at"] = datetime.fromisoformat(created.replace("Z", "+00:00"))  # noqa: FURB162
     return data
 
@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="SiteLens 离线答辩演示服务")
+    parser = argparse.ArgumentParser(description="SiteLens AI 离线演示服务")
     parser.add_argument("--port", type=int, default=8010)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()

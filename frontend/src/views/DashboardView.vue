@@ -110,7 +110,7 @@ function level(value: string) { return ({ high: '高', medium: '中', low: '低'
     </section>
 
     <section class="tac-block">
-      <div class="tac-head"><span><b>[ 01 ] 新建检测</b> · 输入网址开始</span><span class="hint">仅采集公开信息 · 需勾选授权</span></div>
+      <div class="tac-head"><span><b>[ 01 ] 新建检测</b> · 输入网址开始</span><span class="hint">仅采集公开信息 · 自动拦截私网地址</span></div>
       <div class="tac-scan"><ScanForm /></div>
     </section>
 
@@ -161,7 +161,7 @@ function level(value: string) { return ({ high: '高', medium: '中', low: '低'
     <section class="tac-block">
       <div class="tac-head"><span><b>[ 03 ] 最近记录</b></span><span class="hint">每一行都可点击 →</span></div>
       <div v-if="loading" class="tac-empty">[ 读取中 ] 正在读取本机历史记录…</div>
-      <div v-else-if="!displayScans.length" class="tac-empty">[ 暂无记录 ] 完成第一次授权检测后，结果会显示在这里。</div>
+      <div v-else-if="!displayScans.length" class="tac-empty">[ 暂无记录 ] 完成第一次检测后，结果会显示在这里。</div>
       <div v-else class="index-list">
         <RouterLink v-for="(scan, index) in displayScans.slice(0, 8)" :key="scan.id" :to="`/scans/${scan.id}`" class="index-row">
           <span class="num">{{ String(index + 1).padStart(2, '0') }}</span>
@@ -172,7 +172,7 @@ function level(value: string) { return ({ high: '高', medium: '中', low: '低'
       </div>
     </section>
 
-    <footer class="page-footer"><span>毕业设计作品 · 本机演示</span><span>识别结果由公开证据支持；架构关系仅为推测。</span><span>无需账号 · 数据不上传</span></footer>
+    <footer class="page-footer"><span>SiteLens AI · 本机运行</span><span>识别结果由公开证据支持；架构关系仅为推测。</span><span>无需账号 · 数据不上传</span></footer>
   </div>
 </template>
 
